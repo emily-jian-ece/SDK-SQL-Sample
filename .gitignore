@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.git/
+build/
+dist/
+*.egg-info/
+*.whl
+.history
+neoedgex-app-sdk-python-v4/
+logs/

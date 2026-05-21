@@ -1,0 +1,27 @@
+{ 
+  "host": "your_host",
+  "port": 5432,
+  "name": "postgres",
+  "user": "postgres",
+  "password": "your_password",
+  "minconn": 1,
+  "maxconn": 5,
+  "table": {
+    "name": "measurements",
+    "fields": [
+      {
+        "payload_field": "file_name"
+      },
+      {
+        "payload_field": "row_index"
+      },
+      {
+        "payload_field": "workpiece_number",
+        "store_in_raw_data": true
+      },
+      {
+        "payload_field": "captured_at"
+      }
+    ]
+  }  
+}

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "measuredata-sql-forwarder"
+version = "0.1.1"
+requires-python = ">=3.11"
+dependencies = [
+  "neoedgex-app-sdk-python-v4 @ git+https://github.com/eCloudEdge-Digital/neoedgex-app-sdk-python-v4.git",
+  "psycopg2-binary>=2.9.9",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0,<10",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
