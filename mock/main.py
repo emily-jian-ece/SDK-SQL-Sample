@@ -13,9 +13,10 @@ if str(_ROOT) not in sys.path:
 os.environ.setdefault("DB_SCHEMA_PATH", str((_ROOT / "db_schema.json").resolve()))
 
 import neoedgex
+from neoedgex import mock
 from src.app import SamplePgSingleInsertApp
 
 
 if __name__ == "__main__":
-    config = neoedgex.load_mock_config(Path(__file__).with_name("mock-config.json"))
+    config = mock.load_config(Path(__file__).with_name("mock-config.json"))
     neoedgex.new(SamplePgSingleInsertApp()).enable_mock(config).run()

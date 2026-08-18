@@ -6,7 +6,7 @@
 
 ## 功能與設計
 
-- **訊息處理**：從 NeoEdgeX SDK（或 mock）接收資料，逐筆處理 `ctx.messages()`。
+- **訊息處理**：從 NeoEdgeX SDK（或 mock）接收資料，以 `msg.to_dict()` 解碼後逐筆處理 `ctx.messages()`。
 - **Schema 讀取**：啟動時讀取 db_schema.json 定義，無需修改程式碼即可切換寫入的 Table 與欄位；可用 `DB_SCHEMA_PATH` 覆寫路徑（預設 `/db_schema.json`）。
 - **資料庫連線**：依 `db_schema.json` 的連線資訊建立 PostgreSQL 連線池；可用 `MINCONN` / `MAXCONN` 調整連線池大小。
 - **寫入策略**：依 Schema 定義組出 `INSERT`，採 **逐筆寫入（single insert）**。
@@ -21,7 +21,7 @@ SDK-SQL-Sample/
 │  └─ main.py                # 正式入口：啟動 NeoEdgeX SDK
 ├─ mock/
 │  ├─ main.py                # 本機 mock：模擬 NeoEdgeX 環境進行開發測試
-│  └─ mock-config.json       # mock 設定（例如輸入資料/行為）
+│  └─ mock-config.json       # mock 設定（input schema 與注入訊息）
 ├─ src/
 │  ├─ app.py                 # 核心邏輯：接收訊息、依 Schema 組 SQL 並寫入 PostgreSQL
 │  └─ logHelper.py           # 簡易 log helper
@@ -113,7 +113,7 @@ CREATE TABLE public.measurements (
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -U pip pytest
-python3 -m pip install "neoedgex-app-sdk-python-v4 @ git+https://github.com/eCloudEdge-Digital/neoedgex-app-sdk-python-v4.git" psycopg2-binary
+python3 -m pip install "neoedgex-v4-app-sdk-python @ git+https://github.com/eCloudEdge-Digital/neoedgex-v4-app-sdk-python.git@v2.1.0" psycopg2-binary
 export DB_SCHEMA_PATH="$PWD/db_schema.json"
 
 # 執行 mock 測試
@@ -126,7 +126,7 @@ python3 mock/main.py
 python -m venv .venv
 .venv\Scripts\activate.bat
 python -m pip install -U pip pytest
-python -m pip install "neoedgex-v4-app-sdk-python @ git+https://github.com/eCloudEdge-Digital/neoedgex-app-sdk-python-v4.git" psycopg2-binary
+python -m pip install "neoedgex-v4-app-sdk-python @ git+https://github.com/eCloudEdge-Digital/neoedgex-v4-app-sdk-python.git@v2.1.0" psycopg2-binary
 
 # 執行 mock 測試
 python .\mock\main.py
@@ -230,7 +230,7 @@ docker push <dockerhub_user>/sdk-sql-sample:<tag>
    
     ![alt text](README-image/image-3.png)
 5. 依 `db_schema.json` 中的 `table.fields` 定義，設定對應的 Input
-   - 例：`key`: `file_name`、`Type(Format)`: `string(string)`
+   - 例：`key`: `file_name`、`Type`: `string`
 
     ![alt text](README-image/image-4.png)
 

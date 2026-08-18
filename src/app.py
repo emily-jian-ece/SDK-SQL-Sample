@@ -1,9 +1,10 @@
-"""Sample 邏輯：NeoEdgeX SDK + PostgreSQL 連線池，逐筆 INSERT（無 batch/無 timer/無 schema 驗證）。
+"""Sample 邏輯：NeoEdgeX SDK + PostgreSQL 連線池，逐筆 INSERT。
 
 規格重點：
-- 不在應用層檢查 msg.data 是否符合 db_schema.json 或節點 input 定義
-- 直接嘗試 INSERT；由 DB 約束（型別/NOT NULL/CHECK/FK/UNIQUE…）決定成功/失敗
-- INSERT 失敗時，取 DB 回傳錯誤文字，透過 ctx.report_error 回報給 SDK
+- 以 msg.to_dict() 讀取 SDK 依 input schema 解碼後的 Python 值
+- 不在應用層驗證欄位是否符合 db_schema.json；直接嘗試 INSERT，由 DB 約束決定成敗
+- 初始化失敗時 report_error(CodeInitializationError) 後 ctx.stop()
+- INSERT 失敗時 rollback，並以 ctx.report_error(CodeProcessError) 回報
 """
 
 from __future__ import annotations
@@ -78,6 +79,29 @@ def _insert_spec_from_doc(doc: dict[str, Any]) -> tuple[str, tuple[str, ...], tu
     return table_name, tuple(direct_cols), tuple(raw_keys)
 
 
+def _json_safe(value: Any) -> Any:
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return value
+
+
+def _insert_params(
+    data: dict[str, Any],
+    direct_cols: tuple[str, ...],
+    raw_keys: tuple[str, ...],
+) -> tuple[Any, ...]:
+    params: tuple[Any, ...] = tuple(data.get(c) for c in direct_cols)
+    if raw_keys:
+        raw_d = {
+            k: _json_safe(data[k])
+            for k in raw_keys
+            if k in data and data[k] is not None
+        }
+        raw_param = psycopg2.extras.Json(raw_d) if raw_d else None
+        params = (*params, raw_param)
+    return params
+
+
 class SamplePgSingleInsertApp:
     def handle(self, ctx: neoedgex.NodeEnv) -> None:
         log = ctx.logger()
@@ -89,8 +113,8 @@ class SamplePgSingleInsertApp:
             table_name, direct_cols, raw_keys = _insert_spec_from_doc(doc)
         except Exception as exc:
             log.error("initialization error: %s", exc)
-            init_code = getattr(neoedgex, "CodeInitializationError", neoedgex.CodeProcessError)
-            ctx.report_error(init_code, exc)
+            ctx.report_error(neoedgex.CodeInitializationError, exc)
+            ctx.stop()
             return
 
         minconn = int(os.environ.get("MINCONN") or doc.get("minconn") or 1)
@@ -102,13 +126,12 @@ class SamplePgSingleInsertApp:
             pool = SimpleConnectionPool(minconn, maxconn, **db_config)
         except Exception as exc:
             log.error("DB pool init failed: %s", exc)
-            init_code = getattr(neoedgex, "CodeInitializationError", neoedgex.CodeProcessError)
-            ctx.report_error(init_code, exc)
+            ctx.report_error(neoedgex.CodeInitializationError, exc)
+            ctx.stop()
             return
 
         insert_columns: tuple[str, ...] = direct_cols
-        raw_data_enabled = bool(raw_keys)
-        if raw_data_enabled:
+        if raw_keys:
             insert_columns = (*direct_cols, "raw_data")
 
         insert_sql = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
@@ -122,11 +145,8 @@ class SamplePgSingleInsertApp:
                 if ctx.context().is_set():
                     break
 
-                params: tuple[Any, ...] = tuple(msg.data.get(c) for c in direct_cols)
-                if raw_data_enabled:
-                    raw_d = {k: msg.data.get(k) for k in raw_keys if msg.data.get(k) is not None}
-                    raw_param = psycopg2.extras.Json(raw_d) if raw_d else None
-                    params = (*params, raw_param)
+                data = msg.to_dict()
+                params = _insert_params(data, direct_cols, raw_keys)
                 conn = pool.getconn()
                 try:
                     try:

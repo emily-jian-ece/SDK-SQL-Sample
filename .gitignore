@@ -7,5 +7,5 @@ dist/
 *.egg-info/
 *.whl
 .history
-neoedgex-app-sdk-python-v4/
+neoedgex-v4-app-sdk-python/
 logs/

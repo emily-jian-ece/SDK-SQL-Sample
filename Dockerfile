@@ -16,7 +16,7 @@ RUN apt-get update \
 
 RUN python -m pip install --upgrade pip \
     && python -m pip wheel --wheel-dir /wheels \
-        "neoedgex-v4-app-sdk-python @ git+https://github.com/eCloudEdge-Digital/neoedgex-v4-app-sdk-python.git@v1.0.0" \
+        "neoedgex-v4-app-sdk-python @ git+https://github.com/eCloudEdge-Digital/neoedgex-v4-app-sdk-python.git@v2.1.0" \
         psycopg2-binary
 
 FROM python:3.11-slim
@@ -40,4 +40,3 @@ RUN python -m pip install --no-index --find-links=/wheels neoedgex-v4-app-sdk-py
     && rm -rf /wheels
 
 ENTRYPOINT ["python", "/opt/sdk-sql-sample/general/main.py"]
-

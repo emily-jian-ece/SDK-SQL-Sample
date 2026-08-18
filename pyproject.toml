@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "measuredata-sql-forwarder"
-version = "0.1.1"
+version = "0.2.0"
 requires-python = ">=3.11"
 dependencies = [
-  "neoedgex-app-sdk-python-v4 @ git+https://github.com/eCloudEdge-Digital/neoedgex-app-sdk-python-v4.git",
+  "neoedgex-v4-app-sdk-python @ git+https://github.com/eCloudEdge-Digital/neoedgex-v4-app-sdk-python.git@v2.1.0",
   "psycopg2-binary>=2.9.9",
 ]
 

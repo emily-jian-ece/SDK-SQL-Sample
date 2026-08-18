@@ -7,21 +7,18 @@
         "name": "pg-single-insert-sample",
         "inputs": {
           "input1": [
-            { "key": "file_name", "type": "string", "format": "string" },
-            { "key": "row_index", "type": "int32", "format": "int32" },
-            { "key": "workpiece_number", "type": "string", "format": "string" },
-            { "key": "captured_at", "type": "string", "format": "string" }
+            { "key": "file_name", "type": "string" },
+            { "key": "row_index", "type": "int32" },
+            { "key": "workpiece_number", "type": "string" },
+            { "key": "captured_at", "type": "string" }
           ]
         },
-        "outputs": { "output1": [] },
-        "application": { "key": "measuredata-sql-sample", "version": "0.1.0" },
-        "settings": {
-          "envVars": {
-            "MINCONN": "1",
-            "MAXCONN": "5",
-            "DB_SCHEMA_PATH": "/db_schema.json"
-          }
-        }
+        "outputs": {},
+        "application": {
+          "key": "measuredata-sql-sample",
+          "version": "0.2.0"
+        },
+        "settings": {}
       }
     }
   ],
@@ -32,13 +29,12 @@
         "nodeID": "pg-single-insert-sample",
         "handle": "input1",
         "data": {
-          "file_name": { "type": "string", "format": "string", "value": "F-001" },
-          "row_index": { "type": "int32", "format": "int32", "value": 1 },
-          "workpiece_number": { "type": "string", "format": "string", "value": "WP-2024-003" },
-          "captured_at": { "type": "string", "format": "string", "value": "2026-04-28T10:00:02Z" }
+          "file_name": { "type": "string", "value": "F-001" },
+          "row_index": { "type": "int32", "value": "1" },
+          "workpiece_number": { "type": "string", "value": "WP-2024-003" },
+          "captured_at": { "type": "string", "value": "2026-04-28T10:00:02Z" }
         }
       }
     ]
   }
 }
-
